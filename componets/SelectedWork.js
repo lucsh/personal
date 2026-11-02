@@ -34,7 +34,7 @@ export default function SelectedWork() {
       </div>
       <aside className="now" aria-labelledby="now-heading">
         <h2 id="now-heading">Now / Madrid</h2>
-        <p>Principal &amp; Domain Lead, Agentic Engineering at SecurityScorecard. Exploring agent workflows and their place in everyday engineering.</p>
+        <p>Principal Engineer, Domain Lead at SecurityScorecard. Exploring agent workflows and their place in everyday engineering.</p>
       </aside>
     </Work>
   );

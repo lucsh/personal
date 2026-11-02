@@ -6,8 +6,8 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Lucas Del Pozzi — Principal &amp; Domain Lead, Agentic Engineering</title>
-        <meta name="description" content="Lucas Del Pozzi — Principal & Domain Lead, Agentic Engineering. Building agent-driven engineering workflows and helping teams adopt them at SecurityScorecard." />
+        <title>Lucas Del Pozzi — Principal Engineer, Domain Lead</title>
+        <meta name="description" content="Lucas Del Pozzi — Principal Engineer, Domain Lead. Building agent-driven engineering workflows and helping teams adopt them at SecurityScorecard." />
         <meta name="theme-color" content="#181a17" />
         <link rel="icon" href={`${process.env.NEXT_PUBLIC_SITE_BASE_PATH || ""}/logo.svg`} type="image/svg+xml" />
       </Head>
