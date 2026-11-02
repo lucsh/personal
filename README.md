@@ -4,14 +4,18 @@ Lucas Del Pozzi’s personal homepage, built with Next.js and styled-components.
 
 ## Development
 
-Install the exact dependencies with `yarn install --frozen-lockfile`, then run
-`yarn dev`. `yarn build` creates the static site in `out/`.
+Use Node `24.22.2` (`nvm use`) and Yarn `1.22.22`. Install the exact dependencies
+with `yarn install --frozen-lockfile`, then run `yarn dev`. `yarn build` creates
+the static site in `out/`. `yarn start` serves that export at localhost:3000
+using Python 3; production hosting still serves static files directly.
 Development assets use `.next-dev/`, separate from production's `.next/`, so
 building the site does not interrupt an active local preview.
 
-The existing lockfile uses Next.js 10 and requires a compatible legacy Node
-runtime (verified with Node 14.21.3). It does not build on Node 25. A framework
-upgrade is separate from this visual refresh.
+The site uses Next.js 16.4.4, React 19.3.1, and styled-components 6.6.0.
+Styled-components SSR uses the built-in Next.js compiler. Static export runs
+during `next build` through `output: "export"`; there is no separate `next export`.
+Production and preview builds share `.next/` as their build cache, so run them
+sequentially. Their exported files remain separate in `out/` and `.preview/site/`.
 
 ## Design
 
@@ -41,10 +45,10 @@ The preview is unlisted, not password-protected. A normal build without
 
 ## Production release
 
-Use Node `14.21.3` (`.nvmrc`) and Yarn `1.22.22` (`.yarn-version`), with
-`yarn install --frozen-lockfile`. Next.js is pinned to the tested `10.1.2` release.
-Build with `node scripts/build-release.js`; this uses an isolated build directory
-and rejects preview paths or noindex metadata in the exported HTML.
+Use Node `24.22.2` (`.nvmrc`) and Yarn `1.22.22` (`.yarn-version`), with
+`yarn install --frozen-lockfile`. Next.js is pinned to `16.4.4`.
+Build with `node scripts/build-release.js`; this exports to `out/`, configures
+asset caching, and rejects preview paths or noindex metadata in the exported HTML.
 
 Set `PERSONAL_DEPLOY_HOST`, `PERSONAL_DEPLOY_USER`, `PERSONAL_DEPLOY_PORT`,
 `PERSONAL_DEPLOY_KEY`, and `PERSONAL_DEPLOY_PATH` in your shell. The destination
@@ -67,6 +71,11 @@ The rule does not change HTML, public SVG caching, or the preview's no-store
 policy. After deployment, verify a generated JS URL returns
 `Cache-Control: public, max-age=31536000, immutable`.
 
-The November 2 PageSpeed report scores 100 in all main categories. Its remaining
-legacy-JavaScript advisory comes from Next.js 10's built-in polyfills; removing
-those safely belongs with the framework upgrade, rather than patching bundles.
+The original November 2 PageSpeed report scored 100 in all main categories,
+but flagged legacy JavaScript in Next.js 10. The framework upgrade uses modern
+browser targets. `lib/browser-polyfills.js` replaces Next's module shim through
+Turbopack: ES2019–2022 features are native in the supported browsers
+(Chrome/Edge/Firefox 111+, Safari 16.4+), while `URL.canParse` retains its
+feature-detected fallback. The separate `nomodule` bundle stays intact.
+`node scripts/check-polyfills.cjs` checks fallback behavior and fingerprints the
+upstream shim; builds fail if a Next update changes it, requiring a review.
