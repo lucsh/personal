@@ -48,7 +48,12 @@ tar -czf "$release/previous-site.tar.gz" "${files[@]}"
 tar -tzf "$release/previous-site.tar.gz" > "$release/backup-files.txt"
 printf '%s\n' "$commit" > "$release/commit.txt"
 sha256sum index.html > "$release/previous-index.sha256"
-printf '#!/usr/bin/env bash\nset -euo pipefail\ntar -xzf %q -C %q\n' "$release/previous-site.tar.gz" "$root" > "$release/rollback.sh"
+printf '#!/usr/bin/env bash\nset -euo pipefail\n' > "$release/rollback.sh"
+# A first deployment adds this file; extracting an older backup cannot remove it.
+if [[ ! -e "$root/_next/static/.htaccess" ]]; then
+  printf 'rm -f %q\n' "$root/_next/static/.htaccess" >> "$release/rollback.sh"
+fi
+printf 'tar -xzf %q -C %q\n' "$release/previous-site.tar.gz" "$root" >> "$release/rollback.sh"
 chmod 700 "$release/rollback.sh"
 REMOTE
 rsync -az -e "$ssh_command" out/ "$target:$release/site/"

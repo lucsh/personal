@@ -60,3 +60,13 @@ The command prints the release directory under `/home/bornar/site-releases/luc-s
 and records it in ignored `.release/latest-remote.txt`. Each release includes a
 `rollback.sh`, `previous-site.tar.gz`, the source commit, and a checksummed new
 artifact. Run that release's `rollback.sh` over SSH to restore the previous site.
+
+Production exports include `_next/static/.htaccess` to cache versioned JS/CSS
+for one year on Hostinger (requires `mod_headers` and `.htaccess` overrides).
+The rule does not change HTML, public SVG caching, or the preview's no-store
+policy. After deployment, verify a generated JS URL returns
+`Cache-Control: public, max-age=31536000, immutable`.
+
+The November 2 PageSpeed report scores 100 in all main categories. Its remaining
+legacy-JavaScript advisory comes from Next.js 10's built-in polyfills; removing
+those safely belongs with the framework upgrade, rather than patching bundles.
