@@ -42,7 +42,7 @@ export default function Title() {
       <div>
         <p className="eyebrow">Personal space / luc.sh</p>
         <h1>Lucas<span>Del Pozzi<span style={{ display: 'inline', color: 'var(--accent)' }}>.</span></span></h1>
-        <h2 className="role">Principal &amp; Domain Lead, Agentic Engineering</h2>
+        <h2 className="role">Principal Engineer, Domain Lead</h2>
         <p className="intro">Building agent-driven engineering workflows and helping teams adopt them at <a href="https://securityscorecard.com/">SecurityScorecard</a>.</p>
         <a className="contact" href="mailto:contact@luc.sh">Get in touch <span aria-hidden="true">↗</span></a>
       </div>
