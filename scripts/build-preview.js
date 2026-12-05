@@ -16,7 +16,6 @@ const basePath = `/${name}`;
 const env = { ...process.env, NEXT_PUBLIC_SITE_BASE_PATH: basePath };
 const next = require.resolve("next/dist/bin/next");
 execFileSync(process.execPath, [next, "build"], { cwd: root, env, stdio: "inherit" });
-execFileSync(process.execPath, [next, "export", "-o", ".preview/site"], { cwd: root, env, stdio: "inherit" });
 
 fs.writeFileSync(path.join(preview, "site", "robots.txt"),
   "# Preview only. Standard crawlers read robots.txt at the domain root.\n" +
