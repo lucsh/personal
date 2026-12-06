@@ -51,8 +51,9 @@ Build with `node scripts/build-release.js`; this exports to `out/`, configures
 asset caching, and rejects preview paths or noindex metadata in the exported HTML.
 
 Set `PERSONAL_DEPLOY_HOST`, `PERSONAL_DEPLOY_USER`, `PERSONAL_DEPLOY_PORT`,
-`PERSONAL_DEPLOY_KEY`, and `PERSONAL_DEPLOY_PATH` in your shell. The destination
-is restricted to the verified `~/luc.sh` document root.
+`PERSONAL_DEPLOY_KEY`, and `PERSONAL_DEPLOY_PATH` in your shell, or copy
+`.env.example` to the gitignored `.env` and fill it in once. The destination
+is restricted to the verified `luc.sh` document root in the SSH user's home.
 
 Run `bash scripts/deploy-hostinger.sh --dry-run` to review uploads. From a clean,
 committed checkout, `bash scripts/deploy-hostinger.sh --deploy` backs up the

@@ -6,13 +6,16 @@ case "${1:---dry-run}" in
   --deploy) deploy=1 ;;
   *) echo 'Usage: bash scripts/deploy-hostinger.sh [--dry-run|--deploy]' >&2; exit 2 ;;
 esac
+# Settings come from the environment or a gitignored .env (see .env.example).
+if [[ -f .env ]]; then set -a; source .env; set +a; fi
 : "${PERSONAL_DEPLOY_HOST:?Set the SSH host}"
 : "${PERSONAL_DEPLOY_USER:?Set the SSH user}"
 : "${PERSONAL_DEPLOY_PORT:?Set the SSH port}"
 : "${PERSONAL_DEPLOY_KEY:?Set the SSH key path}"
 : "${PERSONAL_DEPLOY_PATH:?Set the verified personal-site document root}"
 # This script is deliberately restricted to the verified luc.sh destination.
-[[ "$PERSONAL_DEPLOY_PATH" = ~/luc.sh ]] || { echo 'Unexpected destination' >&2; exit 1; }
+# Remote paths are relative to the SSH user's home directory.
+[[ "$PERSONAL_DEPLOY_PATH" = luc.sh ]] || { echo 'Unexpected destination' >&2; exit 1; }
 [[ "$PERSONAL_DEPLOY_USER" =~ ^[a-zA-Z0-9_-]+$ && "$PERSONAL_DEPLOY_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$PERSONAL_DEPLOY_PORT" =~ ^[0-9]+$ ]] || exit 1
 [[ -f "$PERSONAL_DEPLOY_KEY" && -f out/index.html && -d out/_next ]] || { echo 'Missing key or production export' >&2; exit 1; }
 if grep -Eq 'noindex|preview-[a-f0-9]{32}' out/index.html; then echo 'Refusing preview export' >&2; exit 1; fi
@@ -26,7 +29,7 @@ rsync -az --no-owner --no-group --no-perms --omit-dir-times --dry-run --itemize-
 [[ -z "$(git status --porcelain)" ]] || { echo 'Commit changes before deployment' >&2; exit 1; }
 commit=$(git rev-parse HEAD)
 release_id="$(date -u +%Y%m%dT%H%M%SZ)-${commit:0:12}"
-release="~/site-releases/luc-sh/$release_id"
+release="site-releases/luc-sh/$release_id"
 mkdir -p .release
 tar -czf ".release/$release_id.tar.gz" -C out .
 shasum -a 256 ".release/$release_id.tar.gz" > ".release/$release_id.sha256"
@@ -34,10 +37,12 @@ shasum -a 256 ".release/$release_id.tar.gz" > ".release/$release_id.sha256"
 # Unrelated applications, downloads, and preview directories are never synced/deleted.
 ssh "${ssh_args[@]}" "$target" "bash -s -- '$root' '$release' '$commit'" <<'REMOTE'
 set -euo pipefail
-root=$1; release=$2; commit=$3
+root=$(cd "$1" && pwd); release=$2; commit=$3
 [[ -f "$root/index.html" ]]
 mkdir -p "$(dirname "$release")"
 mkdir -m 700 "$release"
+# Absolute paths, so rollback.sh works from any directory.
+release=$(cd "$release" && pwd)
 mkdir "$release/site"
 cd "$root"
 files=()
